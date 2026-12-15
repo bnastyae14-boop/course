@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="sah">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Олоҥхо: Дьырыбына Дьырылыатта Кыыс бухатыыр</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg-yellow: #FFF9DB;
+            --card-yellow: #FFF3B0;
+            --main-yellow: #FFD43B;
+            --dark-yellow: #F08C00;
+            --text-dark: #3B2F00;
+            --white: #FFFFFF;
+            --green: #2B8A3E;
+            --red: #C92A2A;
+            --shadow: 0 8px 20px rgba(240, 140, 0, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #FFE066 0%, #FFF9DB 60%, #FFD43B 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            background: var(--white);
+            border: 4px solid var(--main-yellow);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-banner {
+            background: linear-gradient(135deg, #FFD43B 0%, #FAB005 100%);
+            color: var(--text-dark);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 3px solid #E67700;
+            box-shadow: 0 4px 10px rgba(230, 119, 0, 0.2);
+        }
+
+        .header-banner h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header-banner p {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #5C3D00;
+        }
+
+        .qr-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #FFFBE6;
+            border: 2px dashed var(--dark-yellow);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .qr-box p {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        #qrcode {
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .progress-wrapper {
+            margin-bottom: 20px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 14px;
+            background: #FFF3BF;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--main-yellow);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #FCC419, #F08C00);
+            transition: width 0.3s ease;
+        }
+
+        .question-section {
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: var(--card-yellow);
+            padding: 16px;
+            border-radius: 14px;
+            border-left: 8px solid var(--dark-yellow);
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: var(--white);
+            border: 3px solid var(--main-yellow);
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 0 #F08C00;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #FFF9DB;
+            transform: translateY(-2px);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .option-btn.correct {
+            background: #D3F9D8;
+            border-color: var(--green);
+            color: #1B4332;
+            box-shadow: 0 3px 0 #2B8A3E;
+        }
+
+        .option-btn.wrong {
+            background: #FFE3E3;
+            border-color: var(--red);
+            color: #7A1C1C;
+            box-shadow: 0 3px 0 #C92A2A;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback-box {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            display: none;
+            border: 2px solid var(--dark-yellow);
+            background: #FFF9DB;
+        }
+
+        .next-btn {
+            display: none;
+            width: 100%;
+            margin-top: 18px;
+            padding: 15px;
+            background: linear-gradient(135deg, #FCC419, #F08C00);
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: 800;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #B35C00;
+            transition: 0.2s;
+        }
+
+        .next-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        .result-screen h2 {
+            font-size: 1.8rem;
+            color: var(--dark-yellow);
+            margin-bottom: 15px;
+        }
+
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFE066, #FAB005);
+            border: 6px solid #E67700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--text-dark);
+            box-shadow: 0 8px 20px rgba(240, 140, 0, 0.35);
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: var(--card-yellow);
+            padding: 16px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            border: 2px solid var(--main-yellow);
+        }
+
+        .restart-btn {
+            padding: 14px 28px;
+            background: var(--dark-yellow);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #8F4700;
+        }
+
+        .restart-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #7A5C00;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-banner">
+            <h1>Олоҥхо: Дьырыбына Дьырылыатта Кыыс бухатыыр</h1>
+            <p>7 түһүмэхтээх тургуту аас!</p>
+        </div>
+
+        <div class="qr-box">
+            <p>📱 Телефонунан сканируйдаан оонньоо:</p>
+            <div id="qrcode"></div>
+        </div>
+
+        <div class="progress-wrapper">
+            <div class="progress-info">
+                <span id="question-counter">Ыйытыы 1 / 13</span>
+                <span id="live-score">Балл: 0</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div id="quiz-screen">
+            <div class="question-section">
+                <div class="question-text" id="question-text">Ыйытыы киирэр...</div>
+                <div class="options-list" id="options-list"></div>
+                <div class="feedback-box" id="feedback-box"></div>
+                <button class="next-btn" id="next-btn">Салгыы →</button>
+            </div>
+        </div>
+
+        <div class="result-screen" id="result-screen">
+            <h2>Түмүк тест</h2>
+            <div class="score-circle" id="final-score-circle">0/13</div>
+            <div class="result-message" id="final-message"></div>
+            <button class="restart-btn" onclick="startQuiz()">🔄 Хатылаан оонньоо</button>
+        </div>
+    </div>
+
+    <div class="footer-note">Олоҥхо — биһиги баайбыт!</div>
+
+    <script>
+        window.addEventListener('load', () => {
+            const qrContainer = document.getElementById('qrcode');
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(qrContainer, {
+                    text: window.location.href,
+                    width: 110,
+                    height: 110,
+                    colorDark: "#3B2F00",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else {
+                qrContainer.innerHTML = "<small>QR код сервиса временно недоступен</small>";
+            }
+        });
+
+        const questions = [
+            {
+                q: "1 түһүмэх. «Одун хаантан оҥоһуулаах тыллаах өстөөх Дьыллыа маҥан аттаах» — бу кимий?",
+                options: ["Тойон Дьөллүүт", "Дьырыбына Дьырылыатта", "Аан Алахчын Хотун"],
+                answer: "Дьырыбына Дьырылыатта",
+                explain: "Дьырыбына Дьырылыатта — олоҥхо сүрүн дьоруойа, кыыс бухатыыр."
+            },
+            {
+                q: "1 түһүмэх. Чочугур Чуоҕур аттаах — бу кимий?",
+                options: ["Тойон Дьөллүүт", "Арылы Тойон", "Обот Хобочой"],
+                answer: "Тойон Дьөллүүт",
+                explain: "Тойон Дьөллүүт — Чочугур Чуоҕур аттаах бухатыыр."
+            },
+            {
+                q: "1 түһүмэх. Сир сибиир ийэтэ буолбут эмээхсин — бу кимий?",
+                options: ["Кэрэмэс Хотун", "Аан Алахчын Хотун", "Аллараа дойду аартыгын иччитэ"],
+                answer: "Кэрэмэс Хотун",
+                explain: "Кэрэмэс Хотун — сир сибиир ийэтэ буолбут эмээхсин."
+            },
+            {
+                q: "2 түһүмэх. Саха норуотун уус-уран айымньытын чыпчаала туох буолар?",
+                options: ["Остуоруйа", "Олоҥхо", "Ырыа"],
+                answer: "Олоҥхо",
+                explain: "Олоҥхо — саха норуотун уус-уран айымньытын чыпчаала."
+            },
+            {
+                q: "2 түһүмэх. Прокопий Прокопьевич Ядрихинскай псевдонима ким буолар?",
+                options: ["Борогонскай", "Бэдьээлэ", "Слепцов"],
+                answer: "Бэдьээлэ",
+                explain: "П.П. Ядрихинскай — Бэдьээлэ диэн псевдонимнаах."
+            },
+            {
+                q: "3 түһүмэх. «Өлөрбөккө-өһөрбөккө эрэ үрүҥ тыыммын өрүһүөҥҥин, үлэһит оҥостуоххун төһө-хачча буолуой?» — бу ким эппитэй?",
+                options: ["Обот Хобочой Дьырыбына Дьырылыаттаҕа этэр", "Дьырыбына Дьырылыатта Аан Алахчын Хотуҥҥа этэр", "Тойон Дьөллүүт абааһыга этэр"],
+                answer: "Обот Хобочой Дьырыбына Дьырылыаттаҕа этэр",
+                explain: "Бу тыллар Обот Хобочой Дьырыбына Дьырылыаттаҕа этиилэрэ."
+            },
+            {
+                q: "3 түһүмэх. «Кудаҥа тутууҥ куччугуйун иннигэр, куурбут куолайбын хоһуоктанныҥ» — бу ким эппитэй?",
+                options: ["Аан Алахчын Хотун", "Аартык иччитэ Дь.Дь.", "Тойон Дьөллүүт"],
+                answer: "Аартык иччитэ Дь.Дь.",
+                explain: "Аартык иччитэ Дь.Дь. эппит тыллара."
+            },
+            {
+                q: "4 түһүмэх. «Халлааннара тордуйалаах уу курдук, Хараара дьалкыллынна, Хара өһөх хаарынан Хатайдаабыт кырдьык буолла» — бу ханнык ньыманый?",
+                options: ["Эпитет", "Тэннэбил", "Тыыннааҕымсытыы"],
+                answer: "Тэннэбил",
+                explain: "Бу — тэннэбил ньымата."
+            },
+            {
+                q: "5 түһүмэх. Саар ыаҕас диэн тугуй?",
+                options: ["Туостан тигиллибит улахан кээмэйдээх иһит", "Булт сэбин чааһа", "Көмүс киэргэл"],
+                answer: "Туостан тигиллибит улахан кээмэйдээх иһит",
+                explain: "Саар ыаҕас — туостан тигиллибит улахан кээмэйдээх иһит."
+            },
+            {
+                q: "5 түһүмэх. Матааччах диэн тугуй?",
+                options: ["Атаҕа суох, кымыс иһэргэ аналлаах орто кээмэйдээх мас иһит", "Күндэл хаҥыл", "Дуулаҕа"],
+                answer: "Атаҕа суох, кымыс иһэргэ аналлаах орто кээмэйдээх мас иһит",
+                explain: "Матааччах — атаҕа суох, кымыс иһэргэ аналлаах орто кээмэйдээх мас иһит."
+            },
+            {
+                q: "5 түһүмэх. Күндэл хаҥыл диэн тугуй?",
+                options: ["Мииниллэ илик тэһии сылгы", "Бухатыыр кыргыһыытыгар кэтэр тимирдээх куйахтаах таҥаһа", "Тойон кыыл"],
+                answer: "Мииниллэ илик тэһии сылгы",
+                explain: "Күндэл хаҥыл — мииниллэ илик тэһии сылгы."
+            },
+            {
+                q: "6 түһүмэх. Анаграмманы таайыҥ, этиини таһаарыҥ: «охлоно убахытар» — туох буолар?",
+                options: ["Олоҥхо бухатыыра", "Олоҥхо ырыата", "Олоҥхо дьоруойа"],
+                answer: "Олоҥхо бухатыыра",
+                explain: "«Охлоно убахытар» — «Олоҥхо бухатыыра» диэн анаграмма."
+            },
+            {
+                q: "7 түһүмэх. «Байҕал» диэн — олоҥхоҕо туох суолталаах?",
+                options: ["Олоҥхо муора (сэп)", "Сахалыы остуол аата", "Бухатыыр кыыһа"],
+                answer: "Олоҥхо муора (сэп)",
+                explain: "«Байҕал» — олоҥхоҕо муора (сэп) диэн суолталаах."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const questionCounter = document.getElementById('question-counter');
+        const liveScore = document.getElementById('live-score');
+        const progressFill = document.getElementById('progress-fill');
+        const questionText = document.getElementById('question-text');
+        const optionsList = document.getElementById('options-list');
+        const feedbackBox = document.getElementById('feedback-box');
+        const nextBtn = document.getElementById('next-btn');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            quizScreen.style.display = 'block';
+            resultScreen.style.display = 'none';
+            liveScore.textContent = `Балл: 0`;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            feedbackBox.style.display = 'none';
+            nextBtn.style.display = 'none';
+
+            const qObj = questions[currentQuestionIndex];
+            questionCounter.textContent = `Ыйытыы ${currentQuestionIndex + 1} / ${questions.length}`;
+            progressFill.style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+
+            questionText.textContent = qObj.q;
+            optionsList.innerHTML = '';
+
+            qObj.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => selectOption(btn, opt, qObj);
+                optionsList.appendChild(btn);
+            });
+        }
+
+        function selectOption(btn, selectedText, qObj) {
+            if (answered) return;
+            answered = true;
+
+            const allBtns = optionsList.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            if (selectedText === qObj.answer) {
+                btn.classList.add('correct');
+                score++;
+                liveScore.textContent = `Балл: ${score}`;
+                feedbackBox.style.background = '#D3F9D8';
+                feedbackBox.style.borderColor = '#2B8A3E';
+                feedbackBox.innerHTML = `✅ <b>Сөп!</b> ${qObj.explain}`;
+            } else {
+                btn.classList.add('wrong');
+                allBtns.forEach(b => {
+                    if (b.textContent === qObj.answer) {
+                        b.classList.add('correct');
+                    }
+                });
+                feedbackBox.style.background = '#FFE3E3';
+                feedbackBox.style.borderColor = '#C92A2A';
+                feedbackBox.innerHTML = `❌ <b>Сыыһа!</b> Сөптөөх эппиэт: <u>${qObj.answer}</u>.<br><small>${qObj.explain}</small>`;
+            }
+
+            feedbackBox.style.display = 'block';
+            nextBtn.style.display = 'block';
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            quizScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+            progressFill.style.width = '100%';
+
+            const total = questions.length;
+            const percent = Math.round((score / total) * 100);
+            document.getElementById('final-score-circle').textContent = `${score}/${total}`;
+
+            let msg = '';
+            if (percent === 100) {
+                msg = "🌟 Кылаан үчүгэй! Эн олоҥхону толору билэҕин! 5 сыана.";
+            } else if (percent >= 80) {
+                msg = "👏 Үчүгэй! Олоҥхо сүрүн өйдөбүлүн билэҕин. 4–5 сыана.";
+            } else if (percent >= 50) {
+                msg = "👍 Сайдан иһэҕин! Матырыйаалы хатылаатахха эрэ 4–5 буолуо.";
+            } else {
+                msg = "📚 Кыратык эрчиллиэххэ наада. Олоҥхону хатылаан баран эрэ көр.";
+            }
+
+            document.getElementById('final-message').innerHTML = `
+                <strong>Түмүк сыана:</strong> ${percent}%<br>
+                ${msg}
+            `;
+        }
+
+        startQuiz();
+    </script>
+</body>
+</html>
